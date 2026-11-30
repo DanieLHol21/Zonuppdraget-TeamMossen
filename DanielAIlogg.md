@@ -1,103 +1,93 @@
 ## U6.4 logg
 
-frågade ai syntaxet om hur jag kan bättre visualisera json filen rad per rad så att det blir lättare att hitta flaggan
+Frågade  syntaxet om hur jag kan bättre visualisera json filen rad per rad så att det blir lättare att hitta flaggan
 
 ## wazuh hjälp
 
-frågade om vart man kan hitta saker och hur visualisationer fungerar 
+Frågade om vart man kan hitta saker och hur visualisationer fungerar
 
-Datum (ungefärligt)
+## övrigt
+Gör en skiss of zonmodellen så att jag kan bättre visualisera varför olika zoner finns
+svar en zonskiss med zioner som jag frågat efter
+verifierat genom att kolla på vår zonmodell och zoner
 
-Fråga till AI
+## SELinux
 
-AI:s svar / förslag
+Hur fungerar SELinux, DAC och MAC, och hur kan SELinux begränsa processer även när de körs som root?
 
-Verifiering
+Felsökning av SELinux relaterade problem med filkontexter och policyer 
 
-14/11/2026
+Vad gör .te- / .fc-filer i en SELinuxpolicyn och hur fungerar de tillsammans?
 
-Vad är skillnaden mellan DAC och MAC, och varför kan SELinux begränsa root?
+## Nftables 27nov
 
-AI förklarade skillnaden mellan traditionella Linux-rättigheter och SELinux policy. DAC använder användare, grupper och filrättigheter medan MAC använder policy och kontexter för att begränsa processer.
+-Vad är connection tracking och established,related/ skillnade mellan drop och reject
+förklarade vad skillnaden var och använde bra exempel att skilja mellan drop och reject, samma med established och related
+Verifierat genom U4.5 kontrollen som var port 22459 reject och 29520 drop. De nekade testfallen tog ca 3000ms. SSH från jump och DNS (F11a-till) fungerar utan egna regler för svaren
 
-Kontrollerades mot kursmaterialet om SELinux. Skillnaden mellan DAC och MAC studerades med instuderingsfrågor.
+Hur kan jag felsöka och kontrollera att mina nftablesregler faktikst fungerar ?
+syntax kontroll med nft -c-f 
+verifierat genom nft -c som vissade 2 typos i min branvägg
 
-14/11/2026
+## Zonmodell
 
-Vad är skillnaden mellan Enforcing, Permissive och Disabled?
+Hjälp med kopplingen av  min brandväggskonfiguration till teamets flödestabell och zonmodell
+Svarat vilka regler (D;F) är samma i min vs flödestabellen och vilka saknas helt
+verifierat och jämfört med zonmodell.md och gruppmedlems regelverk
 
-AI förklarade att Enforcing tillämpar policyn, Permissive loggar avvikelser men tillåter dem och Disabled innebär att SELinux inte är aktivt.
+Vilka flöden hör till min server och vilka ska filtreras på värden respektive i molnbrandväggen?
+svar att molnbrandväggen ser bara den publika trafiken på eth0
+verifierat med att kolla på nft list ruleset och moln branvägg regel listan
 
-Verifierades genom att studera SELinux-lägena och använda getenforce för att kontrollera det aktuella läget.
+## Vecka 8 grupparbete
 
-19/11/2026
+Hur analyserar jag en PCAP med Wireshark (syntax hjälp)?
+svarade att försökja scp att ladda ner pcap filen först som inte gick för att jag var på jump
+verifierat med att filen kom fram
 
-Varför får Apache 403 när SELinux är aktiverat, trots att Linux filrättigheter verkar tillåta åtkomst?
+Kan jag avkoda base 32 i terminalen
+svarade med syntax echo ... tr a-z etc. 
+verifierat genom att köra en base 32 som gav order fjol
 
-AI förklarade att filerna kan ha fel SELinux-kontext och att Apache behöver rätt typ, exempelvis httpd_sys_content_t, för att få åtkomst enligt SELinux policy.
+Vad är/ Hur kan jag identifiera DNStunnling
+svarat med dns tunell är när dns payload har text eller kod i sig och hur kan man identifiera den genom att dns msg är lång
+verifierat genom att köra dns.qry,name.len > xx och såg misstänksam paket
 
-Kontrollerades genom att undersöka filkontexter med ls -Z och studera användningen av semanage fcontext och restorecon.
+Hjälp med wazuh discover (U8.3)
+svar att jag behöver lägga till logg column i wazuh med tiden för att kunna matcha källa och port
+verifierat med att bara en av sex stämde på alla tre ip port tid
 
-19/11/2026
+felkonfiguration vs ett faktiskt angrepp hur kan jag skilja på dem
 
-Vad gör .te och .fc i en SELinux-policy för Zonvakt?
+## Loggninig
 
-AI förklarade att .te definierar typer, domäner och tillåtna regler medan .fc kopplar filvägar till SELinux-kontexter.
+Skillnad mellan tcp 514 och 6514 TLS
+514 är klartext från vecka 4 som jag har glömt att ta bort och 6514 är TLS från vecka 5 som ersätter 514 från vecka 4
+verifierat med kommano som visade 40+ köfiler fwd kern* från 4/11
 
-Kontrollerades mot kursens SELinux-material och policyfilerna i övningen.
+Hur rensar jag loggkön
+ta bort gamla filen i 60-branvägg och radera gamla loggfiler
+ej verifierat
 
-20/11/2026
+## Git
+Kan jag flytta filer i file explorer och sen köra git eller måste jag göra file cleanupen med commandos
+git add -A tar med flyttar och raderingar 
+verifierat med git status
 
-Vad betyder type filter hook input priority filter; policy drop; i nftables?
+Varför syns inte filerna från main på min branch
+svar för att branched skapaded inna fileran lades till i main git pull fungerar inte då
+verifierat med ls docs/incident/ efter mergen som visade filerna
 
-AI förklarade att kedjan är en filterkedja kopplad till INPUT-hooken, att priority bestämmer dess relativa ordning vid hooken och att DROP är standardpolicy för trafik som inte tillåts.
+## Testscript 26 nov
 
-Kontrollerades genom att läsa nftables-konfigurationen och jämföra den med kursens nätverks- och brandväggsmaterial.
+- Hjälp mig med syntaxet för testscript template för nftables 
+Förklarat testscript templaten från studieguiden och att den läser en csv fil rad för rad
+verifierad med att köra min egen skript
 
-20/11/2026
+- Hur felsöker jag Bashscript och verifierar att testerna ger rätt resultat?
+ls -l visade att fillen äggdes av root som var rättat med chown och chmod +x
+verifiering Efter rättningen visade körningen på elev-22 PASS: 7. Varje tyst resultat bekräftades med en loggrad i journalctl
 
-Vad betyder ct state established,related accept och varför används den?
-
-AI förklarade att conntrack håller reda på anslutningarnas tillstånd och att regeln tillåter paket som tillhör etablerade eller relaterade anslutningar.
-
-Kontrollerades genom att studera regeln i nftables-konfigurationen och dess placering i kedjan.
-
-26/11/2026
-
-Hur ska mina nftables-regler kopplas till teamets flow table?
-
-AI hjälpte till att identifiera möjliga kopplingar mellan D-reglerna och F-flödena, exempelvis SSH från jump, DNS, NTP, HTTPS och TLS-loggning. AI påpekade att kopplingarna måste verifieras mot serverns faktiska zon och adresser.
-
-Jämfördes mot docs/network/zonmodell.md och den egna nftables-konfigurationen. Kopplingarna behöver verifieras innan slutlig ändring av reglerna.
-
-26/11/2026
-
-Hur ska U4.5 hanteras när dokumentationen anger 29510 men porten som används är 29520?
-
-AI identifierade skillnaden mellan dokumenterad port och intern port och föreslog att dokumentation och regler skulle granskas mot övningens krav innan ändringar görs.
-
-Portarna jämfördes med den egna nftables-konfigurationen. Dokumentationen behöver korrigeras och testas mot övningens förväntade beteende.
-
-26/11/2026
-
-Varför fungerar inte loggning till TCP 514 och vad bör kontrolleras?
-
-AI föreslog att rsyslog-konfigurationen, den gamla forwarding-destinationen och brandväggens regler skulle undersökas. Teamets flow table anger TLS-loggning över TCP 6514.
-
-Ska verifieras genom att undersöka rsyslog-konfigurationen, köstatus och om loggar når den centrala loggservern.
-
-26/11/2026
-
-Hur ska ett testscript för nftables verifiera att reglerna fungerar?
-
-AI förklarade att ett testscript bör skicka faktisk nätverkstrafik och verifiera både tillåtna och nekade anslutningar, jämföra förväntat resultat med faktiskt resultat och dokumentera utfallet.
-
-Den tidigare testmetoden granskades mot lärarens feedback. En ny testmetod ska utformas med Week 4-materialet som grund.
-
-28/11/2026
-
-Hur hämtar jag en PCAP-fil från jump-servern till min egen VM?
-
-AI förklarade hur scp används för att kopiera filen direkt från jump-servern till den lokala VM:n och att filen först ska hämtas till jump-servern med kursens CTF-kommando.
-
-Verifieras genom att köra ls -lh på jump-servern och därefter kontrollera att filen finns på den egna VM:n efter kopiering.
+- Syntax för att skriva resultat från testskriptkörningen med csv
+svarat ned ./test.sh testfall.csv elev-22 | tee resultat-elev-22.csv
+verifierat genom att köra filen och sen öppnat resultat-elev-22 för att se om det har funkat
