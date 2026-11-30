@@ -1,1 +1,14 @@
-
+id,kalla,destination,port,protokoll,riktning,forvantat,faktiskt
+F11b-till,elev-12,185.12.64.1,53,tcp,ut,oppen,oppen
+F11b-nek,elev-12,8.8.8.8,53,tcp,ut,tyst,tyst
+F11d-till,elev-12,ftp.halifax.rwth-aachen.de,443,tcp,ut,oppen,oppen
+F11d-nek,elev-12,mirrors.rockylinux.org,80,tcp,ut,tyst,tyst
+D5-bort,elev-12,172.20.1.58,514,tcp,ut,tyst,tyst
+D5-nek,elev-12,172.20.1.58,80,tcp,ut,tyst,tyst
+F7a-till,elev-12,172.20.1.58,6514,tcp,ut,oppen,oppen
+F7a-nek,elev-12,172.20.1.58,22,tcp,ut,tyst,tyst
+FL03-nek,elev-12,172.20.1.10,80,tcp,ut,tyst,tyst
+Team-nek-ut,elev-12,10.40.6.3,22,tcp,ut,tyst,tyst
+Lo-avvisad,elev-12,127.0.0.1,1,tcp,ut,avvisad,avvisad
+F11d-till2,elev-12,mirror.plusline.net,443,tcp,ut,oppen,oppen
+F11d-nek443,elev-12,1.1.1.1,443,tcp,ut,tyst,tyst
