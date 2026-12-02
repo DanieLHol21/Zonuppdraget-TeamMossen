@@ -8,7 +8,7 @@ Listan visar vilken regel som hör till vilken rad i flödestabellen (`docs/netw
 - **Status:** *planerad* = inte byggd · *implementerad* = regeln finns · *verifierad* = ett test visar att den fungerar.
 - **Server:** elev-12 (eth0 2.28.98.110, eth1 172.20.1.112, eth2 10.40.6.4). Regelfilen är densamma på teamets alla elevservrar.
 
-Senast uppdaterad: 19 november 2026 (F13c tillagd, F13b verifierad, D5 borttagen).
+Senast uppdaterad: 2 december 2026 (F11d begränsad till två uppdateringsspeglar i både värd och moln, F11b verifierad, F11c i molnet rättad till tre adresser).
 
 ## 1. Regler som är byggda
 
@@ -30,7 +30,7 @@ Senast uppdaterad: 19 november 2026 (F13c tillagd, F13b verifierad, D5 borttagen
 |---|---|---|---|---|---|---|---|---|
 | F11a–b (D3) | ut | elevservern | 185.12.64.1, 185.12.64.2 | udp/53, tcp/53 | värd | `"F11a-b DNS (D3)"` | nej | verifierad – `getent hosts mirrors.rockylinux.org` svarar |
 | F11c (D4) | ut | elevservern | internet via eth0 | udp/123 | värd | `"F11c NTP (D4)"` | nej | verifierad – `chronyc burst` → LastRx 5 s |
-| F11d (D7) | ut | elevservern | internet via eth0 | tcp/443 | värd | `"F11d uppdateringar (D7)"` | nej | verifierad – `curl -sI https://mirrors.rockylinux.org` → HTTP/2 302 |
+| F11d (D7) | ut | elevservern | Rocky-speglarna 137.226.34.46, 82.98.66.230 via eth0 | tcp/443 | värd | `"F11d uppdateringar (D7) bara Rocky-speglarna"` | nej | verifierad 2/12 – testskriptet: F11d-till och F11d-till2 → oppen, F11d-nek443 (1.1.1.1:443) → tyst (`scripts/testresultat/resultat-elev-12-20261202-071952.csv`) |
 | ~~D5~~ | ut | elevservern | log 172.20.1.58 | tcp/514 | värd | – | – | **borttagen 12/11** – ersatt av F7a (TLS 6514). Kontroll före: `ss -tnp` visade bara :6514. Test efter: tcp/514 ut → tyst. |
 | F7a | ut | elevservern | log 172.20.1.58 | tcp/6514 | värd | `"F7a loggar till log TLS"` | nej | verifierad – loggar når Wazuh över TLS (vecka 5–7) |
 | D6 | ut | elevservern | DHCP-servern: 172.31.1.1 (eth0), 172.20.0.1 (eth1), 10.40.6.1 (eth2) | udp 68 → 67 | värd | `"D6 DHCP"` | nej | implementerad – syns först när lånet (24 h) förnyas |
@@ -42,9 +42,9 @@ Senast uppdaterad: 19 november 2026 (F13c tillagd, F13b verifierad, D5 borttagen
 |---|---|---|---|---|---|---|---|---|
 | F1 | in | 0.0.0.0/0 | elevservern | tcp/80 | moln | `"F1 webb från internet"` | nej | verifierad – samma test: trafiken passerar molnet och värden; regeln granskad av `kontrollera U4.4` |
 | F11a | ut | elevservern | 185.12.64.1/32, 185.12.64.2/32 | udp/53 | moln | `"F11a DNS"` (två regler) | nej | verifierad – DNS svarar efter U4.4 |
-| F11b | ut | elevservern | 185.12.64.1/32, 185.12.64.2/32 | tcp/53 | moln | `"F11b DNS tcp"` (två regler) | nej | implementerad |
-| F11c | ut | elevservern | 0.0.0.0/0 | udp/123 | moln | `"F11c NTP"` | nej | verifierad – `chronyc burst` efter U4.4 |
-| F11d | ut | elevservern | 0.0.0.0/0 | tcp/443 | moln | `"F11d uppdateringar"` | nej | verifierad – `curl` efter U4.4 |
+| F11b | ut | elevservern | 185.12.64.1/32, 185.12.64.2/32 | tcp/53 | moln | `"F11b DNS tcp"` (två regler) | nej | verifierad 2/12 – testskriptet: F11b-till (185.12.64.1 tcp/53) → oppen |
+| F11c | ut | elevservern | 213.239.239.164/32, .165/32, .166/32 | udp/123 | moln | `"F11c NTP"` (tre regler) | nej | verifierad – `chronyc burst` efter U4.4 |
+| F11d | ut | elevservern | 137.226.34.46/32, 82.98.66.230/32 | tcp/443 | moln | `"F11d uppdateringar rwth-aachen"`, `"F11d uppdateringar plusline"` (två regler) | nej | verifierad 2/12 – den breda regeln (0.0.0.0/0) borttagen; testskriptet: båda speglarna → oppen, 1.1.1.1:443 → tyst |
 | Nekanderegel | in + ut | övrigt | övrigt | alla | moln | inbyggt: bara det som står i reglerna släpps | nej (molnet loggar inte) | implementerad – kursens startregler borttagna; "Utgående: bara det som står i ut-reglerna" |
 
 Molnet filtrerar bara eth0 (internet). Rader i labbnätet och teamnätet finns därför bara i värdlagret.
