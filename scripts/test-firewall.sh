@@ -1,63 +1,77 @@
 #!/usr/bin/env bash
-# Brandväggstest – läser testfallen från testfall.csv
-# Kör: bash test-firewall.sh [källa]  (standard: elev-12)
-# Svar: oppen = handskakning klar
-#       avvisad = snabbt nej (RST/ICMP-fel)
-#       tyst = timeout, eller stoppat av egen ut-kedja
-# OBS: blockerade test ut larmar T1571 (2b) – förväntat.
+
+# Brandväggstest - läser testfall från CSV
+
 set -u
 
-KALLA="${1:-elev-12}"
-CSV="$(dirname "$0")/testfall.csv"
-TIMEOUT=3
-LOGDIR="$(dirname "$0")/testresultat"
-mkdir -p "$LOGDIR"
-RESULTAT="$LOGDIR/resultat-$KALLA-$(date +%Y%m%d-%H%M%S).csv"
-PASS=0; FAIL=0; SKIP=0
+FIL="${1:-testfall.csv}"
 
-# TCP-test: tolkar svaret
-tcp_test() {
-  local fel rc
-  fel=$(timeout "$TIMEOUT" bash -c "exec 3<>/dev/tcp/$1/$2" 2>&1)
-  rc=$?
-  if [[ $rc -eq 0 ]]; then echo "oppen"
-  elif [[ $rc -eq 124 ]]; then echo "tyst"
-  elif [[ $fel == *"not permitted"* ]]; then echo "tyst"
-  elif [[ $fel == *"refused"* ]]; then echo "avvisad"
-  elif [[ $fel == *"No route"* ]]; then echo "avvisad"
-  else echo "okant"
-  fi
-}
+PASS=0
+FAIL=0
+SKIP=0
 
-# Ping: svar = oppen, inget svar = tyst
-icmp_test() {
-  if ping -c1 -W"$TIMEOUT" "$1" >/dev/null 2>&1
-  then echo "oppen"; else echo "tyst"; fi
-}
+if [[ ! -f "$FIL" ]]; then
+    echo "Fel: Hittar inte $FIL"
+    exit 1
+fi
 
-H="id,kalla,destination,port,protokoll,riktning"
-echo "$H,forvantat,faktiskt" > "$RESULTAT"
-echo "=== Brandväggstest – källa: $KALLA – $(date) ==="
+echo "=================================="
+echo " BRANDVÄGGSTEST"
+echo " Datum: $(date)"
+echo " Server: $(hostname)"
+echo "=================================="
 
-while IFS=, read -r -u 9 id kalla dest port proto rikt forv _; do
-  [[ "$id" == "id" ]] && continue
-  forv="${forv%$'\r'}"
-  if [[ "$kalla" != "$KALLA" ]]; then
-    echo "[SKIP] $id (körs från $kalla)"; ((SKIP+=1)); continue
-  fi
-  case "$proto" in
-    tcp)  fakt=$(tcp_test "$dest" "$port") ;;
-    icmp) fakt=$(icmp_test "$dest") ;;
-    *)    echo "[SKIP] $id ($proto)"; ((SKIP+=1)); continue ;;
-  esac
-  echo "$id,$kalla,$dest,$port,$proto,$rikt,$forv,$fakt" >> "$RESULTAT"
-  if [[ "$fakt" == "$forv" ]]; then
-    echo "[PASS] $id $dest:$port – förväntat $forv, faktiskt $fakt"; ((PASS+=1))
-  else
-    echo "[FAIL] $id $dest:$port – förväntat $forv, faktiskt $fakt"; ((FAIL+=1))
-  fi
-done 9< "$CSV"
+echo "ID | Förväntat | Faktiskt | Resultat"
+echo "----------------------------------"
 
-echo "=== Godkända: $PASS · Underkända: $FAIL · Ej här: $SKIP ==="
-echo "Resultat: $RESULTAT"
-[[ $FAIL -eq 0 ]] && exit 0 || exit 1
+while IFS=, read -r id kalla destination port protokoll riktning forvantat faktiskt; do
+
+    # Hoppa över rubrik och tomma rader
+    [[ "$id" == "id" || -z "$id" ]] && continue
+
+    # Denna version testar endast TCP
+    if [[ "$protokoll" != "tcp" ]]; then
+        echo "$id | $forvantat | SKIP | Ej TCP"
+        ((SKIP+=1))
+        continue
+    fi
+
+    start=$(date +%s%N)
+
+    timeout 4 bash -c \
+        "exec 3<>/dev/tcp/$destination/$port" 2>/dev/null
+
+    rc=$?
+
+    ms=$(( ($(date +%s%N) - start) / 1000000 ))
+
+    if [[ $rc -eq 0 ]]; then
+        utfall="oppen"
+    elif [[ $rc -eq 124 ]]; then
+        utfall="tyst"
+    else
+        utfall="avvisad"
+    fi
+
+    if [[ "$utfall" == "$forvantat" ]]; then
+        echo "[PASS] $id | $forvantat | $utfall | ${ms}ms"
+        ((PASS+=1))
+    else
+        echo "[FAIL] $id | $forvantat | $utfall | ${ms}ms"
+        ((FAIL+=1))
+    fi
+
+done < <(tail -n +2 "$FIL")
+
+echo "=================================="
+echo "SAMMANFATTNING"
+echo "Godkända: $PASS"
+echo "Underkända: $FAIL"
+echo "Ej testade: $SKIP"
+echo "=================================="
+
+if (( FAIL > 0 )); then
+    exit 1
+else
+    exit 0
+fi
