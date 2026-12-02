@@ -1,4 +1,4 @@
-# Beslutsunderlag – Zonuppdraget (Team 6 Mössen)
+# Beslutsunderlag – Zonuppdraget 
 
 Varje beslut slutar i en klassificerad tillgång, ett krav eller en fråga som ska kunna besvaras i efterhand.
 
