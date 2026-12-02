@@ -90,7 +90,18 @@ En lucka betyder att steget syns i fångsten men inte i loggarna. Paketbevisen f
 
 ### Luckor (Person 3)
 
-<!-- TODO (Person 3): en rad per lucka – steg i tidslinjen, källa som hade behövts och varför den saknades. Underlag: korrelation-detektioner.md. -->
+Steg 1 – Portskanning (T1046)
+Ingen verifierad Wazuh-logg eller alert för de 220 portförsöken från 172.20.1.106 mot 172.20.1.122.
+
+Steg 2 – Lösenordsgissning och lyckad SSH-inloggning (T1110/T1078)
+SSH-loggen bekräftar lyckad inloggning kl. 11:16:41.77 med användaren student från 172.20.1.106. Däremot saknas verifierat loggbevis för de 15 föregående anslutningsförsöken.
+
+Steg 3 – DNS-exfiltration (T1048)
+DNS-frågorna syns i paketfångsten (#702–#734), men motsvarande DNS-frågeloggar har inte kunnat verifieras i Wazuh.
+
+Övrig brist: Paketfångsten visar att loggklienten från 172.20.1.122 försöker nå loggservern på fel port 1514 var femte sekund (#5–#761). Försöken får RST-svar. Detta innebär att loggöverföringen inte fungerar som avsett och försvårar spårbarheten.
+
+Viktigt: D1–D4:s detektionsresultat kommer från andra tester och värdar. De kan därför inte användas som bevis för att huvudincidentens steg larmades eller missades.
 
 ### Ändringsförslag (Person 4)
 
