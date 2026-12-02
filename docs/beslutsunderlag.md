@@ -152,16 +152,18 @@ Varje beslut slutar i en klassificerad tillgång, ett krav eller en fråga som s
 
 Fyll i från `docs/incident/andringsforslag.md` och `korrelation-detektioner.md`.
 
-**Kontext:** 
+**Kontext:** I huvudfallet (elev-25) loggade angriparen in på en server och gick sju sekunder senare vidare med SSH till en annan intern server (tidslinjen steg 3, paket #546–#555). Steget syns i fångsten men ger ingen loggpost, eftersom tillåten utgående trafik inte loggas.
 
 **Övervägda alternativ:**
+(a) Tillåta SSH mellan servrarna och börja logga alla tillåtna anslutningar – ger spårbarhet utan att ändra driften.
+(b) Förbjuda SSH ut från servrarna och logga försöken.
 
-**Valt:** 
+**Valt:** (b). Ut-kedjan har ingen regel för tcp/22 från servrarna, så försöket stoppas av `policy drop` och loggas som `ZON-UT-DROP`. D2b (minst en `ZON-UT-DROP` med SYN) larmar då.
 
-**Konsekvenser:** 
+**Konsekvenser:** Administration sker bara via jump. I gengäld stoppas lateral rörelse över SSH, och försöket ger ett larm medan angriparen fortfarande är inne. (a) hade gett mycket brus – bara nekad trafik gav 265 poster på 369 timmar – och hade varit rätt val om servrarna behövt administrera varandra.
 
-**Skyddar / krav:** 
+**Skyddar / krav:** Servrarna i DMZ och vidare in mot kunddatabasen (Hög). MCFFS 2026:11 4 kap. 11 § (bara godkända informationsflöden) och 21 § (försök till obehörig åtkomst ska loggas).
 
-**Källa:** `docs/incident/incidentrapport.md`, `docs/incident/andringsforslag.md`.
+**Källa:** `docs/incident/tidslinje.md` (steg 3), `docs/incident/andringsforslag.md` (Ä2), `docs/incident/korrelation-detektioner.md` (D2b larmar i drift: 65 träffar och 11 larm 11–17/11).
 
-**Status:** 
+**Status:** Föreslaget för alla servrar. Redan infört på elev-12: testfallet `Team-nek-ut` (10.40.6.3:22) → tyst (testskriptet 2/12).
