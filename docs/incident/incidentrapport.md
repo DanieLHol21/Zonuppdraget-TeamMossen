@@ -85,8 +85,23 @@ Paket- och loggtid stämmer överens: den lyckade inloggningen öppnas i paket 6
 Fylls i när tidslinjen och korrelationen är klara.
  
 ## 7. Luckor och ändringsförslag
- 
-<!-- TODO (Person 3 + 4): en kort lista över luckorna med länk till respektive ändringsförslag. -->
- 
-Fylls i från korrelation-detektioner.md och ndringsforslag.md.
+
+En lucka betyder att steget syns i fångsten men inte i loggarna. Paketbevisen finns i `tidslinje.md`.
+
+### Luckor (Person 3)
+
+<!-- TODO (Person 3): en rad per lucka – steg i tidslinjen, källa som hade behövts och varför den saknades. Underlag: korrelation-detektioner.md. -->
+
+### Ändringsförslag (Person 4)
+
+Ett förslag per steg som saknar loggbevis. Hela förslagen, med krav och verifiering, finns i `andringsforslag.md`.
+
+| Steg i tidslinjen | Ändringsförslag | Vad det hade gett |
+|---|---|---|
+| Steg 1 – portskanning (T1046) | **Ä1:** SSH in bara från jump på alla servrar, och logga nekade paket per källadress | En loggpost per försök och ett larm från D2a innan inloggningen i steg 2 |
+| Steg 3 – lateral rörelse (T1021) | **Ä2:** Förbjud SSH ut från servrarna och logga försöken som `ZON-UT-DROP` (Beslut 8 i beslutsunderlaget) | Steget stoppas, och D2b larmar medan angriparen fortfarande är inne |
+| Steg 4 – exfiltrering via DNS (T1048) | **Ä3:** Lokal resolver med frågelogg som skickas till loggservern över TLS, och en detektion på många unika subdomäner mot samma domän | Vilka namn som frågades, när och från vilken server – och ett larm |
+
+Ä2 är billigast och redan infört på en server. Ä3 kräver mest arbete och vägs mot budgeten i beslutsunderlaget.
+
  
