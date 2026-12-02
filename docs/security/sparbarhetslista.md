@@ -8,7 +8,7 @@ Listan visar vilken regel som hör till vilken rad i flödestabellen (`docs/netw
 - **Status:** *planerad* = inte byggd · *implementerad* = regeln finns · *verifierad* = ett test visar att den fungerar.
 - **Server:** elev-12 (eth0 2.28.98.110, eth1 172.20.1.112, eth2 10.40.6.4). Regelfilen är densamma på teamets alla elevservrar.
 
-Senast uppdaterad: 2 december 2026 (F11d begränsad till två uppdateringsspeglar i både värd och moln, F11b verifierad, F11c i molnet rättad till tre adresser).
+Senast uppdaterad: 2 december 2026 (F11d begränsad till två uppdateringsspeglar i både värd och moln, F11b verifierad, F11c i molnet rättad till tre adresser, skäl för F6 och F9 uppdaterade).
 
 ## 1. Regler som är byggda
 
@@ -56,9 +56,9 @@ Molnet filtrerar bara eth0 (internet). Rader i labbnätet och teamnätet finns d
 | F2 | Internet → jump. Filtreras på jump, som är kursens server. | ej vår server |
 | F4a, F4b, F5 | jump → log/wazuh. Filtreras på log och wazuh, kursens servrar. | ej vår server |
 | F7b | jump → log. Filtreras på jump och log. | ej vår server |
-| F6a, F6b | jump → Server, Data. Zonerna finns inte i labbet. | planerad |
+| F6a, F6b | jump → Server, Data tcp/22. Subnäten finns i labbet (10.40.6.0/27 och 10.40.6.48/29), men ingen server ligger i Data-zonen och teamets servrar nås i dag från jump över labbnätet (F3). Införs som regel när servrarna flyttas till zonsubnäten. | planerad – medvetet uppskjuten 2/12 |
 | F7c, F7d, F7e | Server, Data, Klient → log. Zonerna finns inte i labbet. | planerad |
 | F8 | DMZ → Server tcp/8080. Teamet väljer vilka servrar som spelar DMZ och Server. | planerad |
-| F9 | Server → Data tcp/5432. Zonerna finns inte i labbet. | planerad |
+| F9 | Server → Data tcp/5432. Det finns ingen databasserver i labbet, så flödet har ingen mottagare. En regel utan mottagare går inte att testa. Införs när databasen byggs. | planerad – medvetet uppskjuten 2/12 |
 | F10 | Klient → DMZ. Zonen finns inte i labbet. | planerad |
 | F12a–f | Klient, Gäst → internet. Zonerna finns inte i labbet. | planerad |
