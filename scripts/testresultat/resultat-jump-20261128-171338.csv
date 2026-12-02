@@ -1,0 +1,7 @@
+id,kalla,destination,port,protokoll,riktning,forvantat,faktiskt
+F3-till,jump,172.20.1.112,22,tcp,in,oppen,oppen
+F3-nek,jump,172.20.1.112,2222,tcp,in,tyst,tyst
+F14-till,jump,172.20.1.112,-,icmp,in,oppen,oppen
+F1-nek,jump,172.20.1.112,80,tcp,in,tyst,tyst
+Nek-in,jump,172.20.1.112,8080,tcp,in,tyst,tyst
+F13c-nek,jump,172.20.1.112,7512,tcp,in,tyst,tyst
